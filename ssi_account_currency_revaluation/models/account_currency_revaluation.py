@@ -5,8 +5,17 @@
 
 from odoo import api, fields, models
 
+from odoo.addons.ssi_decorator import ssi_decorator
+
 
 class AccountCurrencyRevaluation(models.Model):
+    """
+    Unrealized currency revaluation of a foreign currency account.
+    Compares the posted balance of the account with its value at the rate
+    of the revaluation date. Once approved, the difference is booked as an
+    accounting entry against the unrealized gain or loss account.
+    """
+
     _name = "account.currency_revaluation"
     _inherit = [
         "mixin.transaction_confirm",
@@ -167,6 +176,15 @@ class AccountCurrencyRevaluation(models.Model):
         "company_id",
     )
     def _compute_amount(self):
+        """Compute the balance, rate, and unrealized gain or loss.
+
+        The balances are summed from the posted journal items of
+        ``account_id`` dated up to ``date``. They are converted at the rate
+        of that date, and ``amount_diff`` is the converted amount minus the
+        booked company currency balance. All amounts are zero while the
+        account, date, or currency is missing. ``rate_quotation`` is always
+        ``indirect``.
+        """
         MoveLine = self.env["account.move.line"]
         Currency = self.env["res.currency"]
         for record in self:
@@ -273,6 +291,12 @@ class AccountCurrencyRevaluation(models.Model):
         required=True,
         readonly=True,
     )
+
+    @ssi_decorator.insert_on_form_view()
+    def _insert_form_element(self, view_arch):
+        if self._automatically_insert_view_element:
+            view_arch = self._reconfigure_statusbar_visible(view_arch)
+        return view_arch
 
     @api.model
     def _get_policy_field(self):
@@ -423,6 +447,13 @@ class AccountCurrencyRevaluation(models.Model):
         return move
 
     def _prepare_done_data(self):
+        """Add the revaluation accounting entry to the done values.
+
+        Side effect: creates and posts the ``account.move`` of this
+        document.
+
+        :return: dict of values written when the document is done
+        """
         _super = super()
         result = _super._prepare_done_data()
         result.update(
@@ -433,6 +464,13 @@ class AccountCurrencyRevaluation(models.Model):
         return result
 
     def action_cancel(self, cancel_reason_id=False):
+        """Cancel the revaluation and remove its accounting entry.
+
+        The linked entry is unlinked from the document, cancelled when it
+        is posted, and then deleted.
+
+        :param cancel_reason_id: ``base.cancel_reason`` record ID
+        """
         _super = super()
         _super.action_cancel(cancel_reason_id)
         for record in self:
