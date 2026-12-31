@@ -1,0 +1,100 @@
+options: {auto_refresh: true}
+scenarios:
+  - name: "Currency Revaluation - Reject and restart"
+    steps:
+      - step: "Get EUR currency"
+        action: "search"
+        model: "res.currency"
+        domain:
+          - ["name", "=", "EUR"]
+        save_as: "currency_eur"
+        limit: 1
+
+      - step: "Activate EUR currency"
+        action: "write"
+        target: "currency_eur"
+        values:
+          active: true
+
+      - step: "Create revaluation account"
+        action: "create"
+        model: "account.account"
+        save_as: "reval_account"
+        values:
+          name: "Test Foreign Currency Account Reject"
+          code: "TRJ01"
+          user_type_id: "REF: account.data_account_type_current_assets"
+          currency_id: "REC: currency_eur.id"
+
+      - step: "Create gain account"
+        action: "create"
+        model: "account.account"
+        save_as: "gain_account"
+        values:
+          name: "Test Forex Gain Reject"
+          code: "TRJ02"
+          user_type_id: "REF: account.data_account_type_other_income"
+
+      - step: "Create loss account"
+        action: "create"
+        model: "account.account"
+        save_as: "loss_account"
+        values:
+          name: "Test Forex Loss Reject"
+          code: "TRJ03"
+          user_type_id: "REF: account.data_account_type_expenses"
+
+      - step: "Create revaluation journal"
+        action: "create"
+        model: "account.journal"
+        save_as: "reval_journal"
+        values:
+          name: "Test Currency Revaluation Reject"
+          code: "TRJ"
+          type: "general"
+
+      - step: "Create revaluation"
+        action: "create"
+        model: "account.currency_revaluation"
+        save_as: "revaluation"
+        as_user: "base.user_admin"
+        values:
+          date: "2024-02-28"
+          account_id: "REC: reval_account.id"
+          currency_id: "REC: currency_eur.id"
+          gain_account_id: "REC: gain_account.id"
+          loss_account_id: "REC: loss_account.id"
+          journal_id: "REC: reval_journal.id"
+
+      - step: "Confirm revaluation"
+        action: "call"
+        target: "revaluation"
+        method: "action_confirm"
+        as_user: "base.user_admin"
+        asserts:
+          state:
+            type: "value"
+            expected: "confirm"
+
+      - step: "Reject revaluation"
+        action: "call"
+        target: "revaluation"
+        method: "action_reject_approval"
+        as_user: "base.user_admin"
+        asserts:
+          state:
+            type: "value"
+            expected: "reject"
+          move_id:
+            type: "value"
+            operator: "is_falsy"
+
+      - step: "Restart rejected revaluation"
+        action: "call"
+        target: "revaluation"
+        method: "action_restart"
+        as_user: "base.user_admin"
+        asserts:
+          state:
+            type: "value"
+            expected: "draft"

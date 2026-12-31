@@ -1,3 +1,4 @@
+options: {auto_refresh: true}
 scenarios:
   - name: "Currency Revaluation - Full Workflow: draft to done (gain case)"
     steps:
@@ -191,11 +192,6 @@ scenarios:
         method: "action_approve_approval"
         as_user: "base.user_admin"
 
-      - step: "Invalidate cache after approval"
-        action: "call"
-        target: "revaluation"
-        method: "invalidate_cache"
-
       - step: "Assert revaluation is done"
         action: "assert"
         target: "revaluation"
@@ -345,11 +341,6 @@ scenarios:
         method: "action_approve_approval"
         as_user: "base.user_admin"
 
-      - step: "Invalidate cache after approval S2"
-        action: "call"
-        target: "revaluation"
-        method: "invalidate_cache"
-
       - step: "Assert revaluation S2 is done"
         action: "assert"
         target: "revaluation"
@@ -373,11 +364,6 @@ scenarios:
         as_user: "base.user_admin"
         context:
           bypass_policy_check: true
-
-      - step: "Invalidate cache after cancel"
-        action: "call"
-        target: "revaluation"
-        method: "invalidate_cache"
 
       - step: "Assert revaluation is cancelled"
         action: "assert"
