@@ -11,3 +11,18 @@ class AccountCurrencyRevaluation(models.Model):
         "account.currency_revaluation",
         "mixin.single_operating_unit",
     ]
+
+    def _prepare_account_move(self):
+        """Add the operating unit of the revaluation to the entry values.
+
+        The document alone decides the operating unit of the accounting
+        entry; without this value the entry would default to the unit of
+        the approving user. The move lines copy it from the entry.
+
+        :return: dict of ``account.move`` values
+        """
+        self.ensure_one()
+        res = super()._prepare_account_move()
+        # No guard: an empty unit on the document means no unit on the entry.
+        res["operating_unit_id"] = self.operating_unit_id.id
+        return res

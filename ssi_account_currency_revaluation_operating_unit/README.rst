@@ -10,6 +10,12 @@ This module integrates Operating Unit support into the Currency Revaluation modu
 It allows currency revaluation documents to be scoped to a specific operating unit.
 
 
+Work Instruction
+================
+
+* `Create Currency Revaluation <docs/account_currency_revaluation/index.html>`_
+
+
 Bug Tracker
 ===========
 
