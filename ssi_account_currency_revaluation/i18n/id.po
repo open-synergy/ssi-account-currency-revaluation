@@ -580,6 +580,7 @@ msgstr ""
 
 #. module: ssi_account_currency_revaluation
 #: model:ir.model.fields,field_description:ssi_account_currency_revaluation.field_account_currency_revaluation__rejected
+#: model:ir.model.fields.selection,name:ssi_account_currency_revaluation.selection__account_currency_revaluation__state__reject
 msgid "Rejected"
 msgstr ""
 
