@@ -39,6 +39,11 @@ msgid "Account to Revaluate"
 msgstr ""
 
 #. module: ssi_account_currency_revaluation
+#: model_terms:ir.ui.view,arch_db:ssi_account_currency_revaluation.account_currency_revaluation_view_form
+msgid "Accounting"
+msgstr ""
+
+#. module: ssi_account_currency_revaluation
 #: model:ir.model.fields,field_description:ssi_account_currency_revaluation.field_account_currency_revaluation__move_id
 msgid "Accounting Entry"
 msgstr ""
