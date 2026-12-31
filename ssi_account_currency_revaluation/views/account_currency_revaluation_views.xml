@@ -64,17 +64,23 @@
     <field name="arch" type="xml">
         <data>
             <xpath expr="//field[@name='user_id']" position="after">
-                <field name="date" />
                 <field name="company_currency_id" />
             </xpath>
             <xpath expr="//group[@name='header_right']" position="inside">
+                <field name="date" />
                 <field name="account_id" domain="[('currency_id','!=',False)]" />
                 <field name="currency_id" readonly="1" force_save="1" />
-                <field name="gain_account_id" />
-                <field name="loss_account_id" />
-                <field name="journal_id" />
-                <field name="analytic_account_id" />
-                <field name="move_id" />
+            </xpath>
+            <xpath expr="//page[1]" position="before">
+                <page name="accounting" string="Accounting">
+                    <group name="accounting_1" colspan="4" col="2">
+                        <field name="journal_id" />
+                        <field name="gain_account_id" />
+                        <field name="loss_account_id" />
+                        <field name="analytic_account_id" />
+                        <field name="move_id" />
+                    </group>
+                </page>
             </xpath>
             <xpath expr="//group[@name='footer_left']" position="inside">
                 <field name="rate_quotation" />
