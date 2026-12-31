@@ -148,6 +148,9 @@ scenarios:
         action: "create"
         model: "account.currency_revaluation"
         save_as: "doc_b"
+        # The operating unit glue module adds a rule that would also expose
+        # this document, so it is created without an operating unit.
+        context: {default_operating_unit_id: false}
         values:
           company_id: "REC: company_b.id"
           date: "2024-02-28"
