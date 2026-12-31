@@ -19,7 +19,7 @@ Available addons
 addon | version | maintainers | summary
 --- | --- | --- | ---
 [ssi_account_currency_revaluation](ssi_account_currency_revaluation/) | 14.0.1.8.4 |  | Currency Revaluation
-[ssi_account_currency_revaluation_operating_unit](ssi_account_currency_revaluation_operating_unit/) | 14.0.1.0.1 |  | Currency Revaluation - Operating Unit Integration
+[ssi_account_currency_revaluation_operating_unit](ssi_account_currency_revaluation_operating_unit/) | 14.0.1.0.2 |  | Currency Revaluation - Operating Unit Integration
 
 [//]: # (end addons)
 
