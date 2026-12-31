@@ -8,6 +8,18 @@ Currency Revaluation
 
 Accounting Voucher Mixin
 
+Work Instruction
+================
+
+* `Create Currency Revaluation <docs/account_currency_revaluation/index.html>`_
+* `Confirm Currency Revaluation <docs/account_currency_revaluation/index.html>`_
+* `Approve Currency Revaluation <docs/account_currency_revaluation/index.html>`_
+* `Reject Currency Revaluation <docs/account_currency_revaluation/index.html>`_
+* `Cancel Currency Revaluation <docs/account_currency_revaluation/index.html>`_
+* `Restart Currency Revaluation <docs/account_currency_revaluation/index.html>`_
+* `Reset Document Number <docs/account_currency_revaluation/index.html>`_
+* `Restart Approval Currency Revaluation <docs/account_currency_revaluation/index.html>`_
+
 Installation
 ============
 

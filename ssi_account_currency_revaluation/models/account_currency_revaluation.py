@@ -57,14 +57,6 @@ class AccountCurrencyRevaluation(models.Model):
         "action_restart",
     ]
 
-    # Mixin duration attribute
-    _date_start_readonly = True
-    _date_end_readonly = True
-    _date_start_states_list = ["draft"]
-    _date_start_states_readonly = ["draft"]
-    _date_end_states_list = ["draft"]
-    _date_end_states_readonly = ["draft"]
-
     # Attributes related to add element on search view automatically
     _state_filter_order = [
         "dom_draft",
@@ -284,6 +276,7 @@ class AccountCurrencyRevaluation(models.Model):
         selection=[
             ("draft", "Draft"),
             ("confirm", "Waiting for Approval"),
+            ("reject", "Rejected"),
             ("done", "Done"),
             ("cancel", "Cancelled"),
         ],
@@ -339,18 +332,26 @@ class AccountCurrencyRevaluation(models.Model):
             self.journal_id = self.company_id.unrealized_journal_id
 
     def action_reload_accounting_entry(self):
+        """Relink the accounting entry lines of each revaluation."""
         for record in self:
             record._reload_accounting_entry()
 
     def _reload_accounting_entry(self):
+        """Link the journal items covered by this revaluation.
+
+        Items previously linked to this document are released first. The
+        linking criteria match the ones used by ``_compute_amount``.
+        """
         self.ensure_one()
         obj_line = self.env["account.move.line"]
-        self.line_ids.write({"currency_revaluation_id": False})
+        obj_line.search([("currency_revaluation_id", "=", self.id)]).write(
+            {"currency_revaluation_id": False}
+        )
         criteria = [
             ("account_id", "=", self.account_id.id),
             ("currency_revaluation_id", "=", False),
-            ("date", ">=", self.date_start),
-            ("date", "<=", self.date_end),
+            ("date", "<=", self.date),
+            ("move_id.state", "=", "posted"),
         ]
         lines = obj_line.search(criteria)
         if len(lines) > 0:
@@ -369,6 +370,12 @@ class AccountCurrencyRevaluation(models.Model):
             self.currency_id = self.account_id.currency_id
 
     def _prepare_account_move(self):
+        """Build the ``account.move`` values of the revaluation entry.
+
+        Extension point: override to add header values to the entry.
+
+        :return: dict of ``account.move`` values with two move lines
+        """
         self.ensure_one()
         lines = []
         lines.append((0, 0, self._prepare_debit_move_line()))
@@ -390,6 +397,19 @@ class AccountCurrencyRevaluation(models.Model):
         currency=False,
         amount_currency=0.0,
     ):
+        """Build the values of one revaluation move line.
+
+        Extension point: override to add values to both move lines.
+
+        :param name: label of the line (the document number is written)
+        :param account: ``account.account`` record of the line
+        :param debit: debit amount in company currency
+        :param credit: credit amount in company currency
+        :param analytic_account: ``account.analytic.account`` record
+        :param currency: ``res.currency`` record of the line
+        :param amount_currency: amount in ``currency``
+        :return: dict of ``account.move.line`` values
+        """
         self.ensure_one()
         return {
             "name": self.name,
@@ -402,6 +422,10 @@ class AccountCurrencyRevaluation(models.Model):
         }
 
     def _prepare_debit_move_line(self):
+        """Build the debit line of the revaluation entry.
+
+        :return: dict of ``account.move.line`` values
+        """
         self.ensure_one()
         return self._prepare_account_move_line(
             name="Revaluation",
@@ -414,6 +438,10 @@ class AccountCurrencyRevaluation(models.Model):
         )
 
     def _prepare_credit_move_line(self):
+        """Build the credit line of the revaluation entry.
+
+        :return: dict of ``account.move.line`` values
+        """
         self.ensure_one()
         return self._prepare_account_move_line(
             name="Revaluation",
@@ -426,6 +454,14 @@ class AccountCurrencyRevaluation(models.Model):
         )
 
     def _get_debit_account(self):
+        """Return the account to debit.
+
+        When ``amount_diff > 0`` the revaluated account is debited (and the
+        gain account credited). Otherwise the loss account is debited (and
+        the revaluated account credited).
+
+        :return: ``account.account`` record
+        """
         self.ensure_one()
         if self.amount_diff > 0:
             return self.account_id
@@ -433,6 +469,14 @@ class AccountCurrencyRevaluation(models.Model):
             return self.loss_account_id
 
     def _get_credit_account(self):
+        """Return the account to credit.
+
+        When ``amount_diff > 0`` the gain account is credited (and the
+        revaluated account debited). Otherwise the revaluated account is
+        credited (and the loss account debited).
+
+        :return: ``account.account`` record
+        """
         self.ensure_one()
         if self.amount_diff > 0:
             return self.gain_account_id
@@ -440,6 +484,10 @@ class AccountCurrencyRevaluation(models.Model):
             return self.account_id
 
     def _create_accounting_entry(self):
+        """Create and post the revaluation accounting entry.
+
+        :return: the posted ``account.move`` record
+        """
         self.ensure_one()
         Move = self.env["account.move"]
         move = Move.create(self._prepare_account_move())
