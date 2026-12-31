@@ -4,7 +4,7 @@
 
 {
     "name": "Currency Revaluation",
-    "version": "14.0.1.8.2",
+    "version": "14.0.1.8.3",
     "category": "Accounting",
     "website": "https://simetri-sinergi.id",
     "author": "OpenSynergy Indonesia, PT. Simetri Sinergi Indonesia",
